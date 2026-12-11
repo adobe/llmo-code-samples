@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "mode": "full",
+  "commit_sha": "5d564b3b17d1482bfb4a0c7f7dcd81068f09d28a",
+  "author": "5459932+aenascut@users.noreply.github.com",
+  "timestamp": "2026-12-11T12:25:28+02:00",
+  "detection": {
+    "ai_assisted": true,
+    "method": "heuristic",
+    "tool": "copilot",
+    "model": "",
+    "confidence": 0.9
+  },
+  "stats": {
+    "total_additions": 306,
+    "total_deletions": 0,
+    "ai_additions": 306,
+    "ai_deletions": 0,
+    "human_additions": 0,
+    "human_deletions": 0
+  },
+  "files": {
+    "optimize-at-edge/README.md": {
+      "ai_additions": 9,
+      "human_additions": 0,
+      "ai_deletions": 0,
+      "human_deletions": 0
+    },
+    "optimize-at-edge/cloudfront/cloudfront-function/viewer-request-with-wba-logging.js": {
+      "ai_additions": 179,
+      "human_additions": 0,
+      "ai_deletions": 0,
+      "human_deletions": 0
+    },
+    "optimize-at-edge/cloudfront/cloudfront-function/viewer-request-with-wba-logging.test.mjs": {
+      "ai_additions": 118,
+      "human_additions": 0,
+      "ai_deletions": 0,
+      "human_deletions": 0
+    }
+  }
+}
