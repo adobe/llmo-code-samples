@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "mode": "full",
+  "commit_sha": "abf1dc99d1347f4a62f7952851504076f1bd7923",
+  "author": "5459932+aenascut@users.noreply.github.com",
+  "timestamp": "2026-12-15T10:28:59+02:00",
+  "detection": {
+    "ai_assisted": true,
+    "method": "heuristic",
+    "tool": "copilot",
+    "model": "",
+    "confidence": 0.9
+  },
+  "stats": {
+    "total_additions": 131,
+    "total_deletions": 17,
+    "ai_additions": 131,
+    "ai_deletions": 17,
+    "human_additions": 0,
+    "human_deletions": 0
+  },
+  "files": {
+    "README.md": {
+      "ai_additions": 5,
+      "human_additions": 0,
+      "ai_deletions": 0,
+      "human_deletions": 0
+    },
+    "cdn-log-forwarding/cloudfront/web-bot-auth/README.md": {
+      "ai_additions": 11,
+      "human_additions": 0,
+      "ai_deletions": 0,
+      "human_deletions": 0
+    },
+    "cdn-log-forwarding/cloudfront/web-bot-auth/viewer-request.js": {
+      "ai_additions": 66,
+      "human_additions": 0,
+      "ai_deletions": 0,
+      "human_deletions": 0
+    },
+    "optimize-at-edge/README.md": {
+      "ai_additions": 2,
+      "human_additions": 0,
+      "ai_deletions": 0,
+      "human_deletions": 0
+    },
+    "optimize-at-edge/cloudfront/cloudfront-function/viewer-request-with-wba-logging.test.mjs": {
+      "ai_additions": 47,
+      "human_additions": 0,
+      "ai_deletions": 17,
+      "human_deletions": 0
+    }
+  }
+}
