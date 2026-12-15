@@ -9,12 +9,21 @@ const signed = {
     signature: { value: 'sig1=:YWJjZA==:' },
 };
 
-function run(file, headers, { uri = '/', logFailure = false } = {}) {
+function sourceOf({ file }) {
+    return readFileSync(new URL(file, import.meta.url), 'utf8');
+}
+
+function run(sample, headers, { uri = '/', logFailure = false } = {}) {
     const records = [];
     const groups = [];
     const messages = [];
     const request = { uri, headers: structuredClone(headers) };
-    const source = readFileSync(new URL(file, import.meta.url), 'utf8');
+    let source = sourceOf(sample);
+    if (sample.enableLogging) {
+        const flag = 'var LOG_WEB_BOT_AUTH = false;';
+        assert.ok(source.includes(flag), 'expected the shipped default-off flag');
+        source = source.replace(flag, 'var LOG_WEB_BOT_AUTH = true;');
+    }
     // Load only the checked-in sample, replacing the CloudFront-only import with a stub.
     const handler = runInNewContext(source.replace("import cf from 'cloudfront';", '') + '\nhandler;', {
         Buffer,
@@ -33,9 +42,9 @@ function run(file, headers, { uri = '/', logFailure = false } = {}) {
     return { records, request: structuredClone(request), groups, messages };
 }
 
-const combined = './viewer-request-with-wba-logging.js';
-const routingOnly = './viewer-request.js';
-const loggingOnly = '../../../cdn-log-forwarding/cloudfront/web-bot-auth/viewer-request.js';
+const routingOnly = { file: '../optimize-at-edge/cloudfront/cloudfront-function/viewer-request.js' };
+const combined = { ...routingOnly, enableLogging: true };
+const loggingOnly = { file: '../cdn-log-forwarding/cloudfront/web-bot-auth/viewer-request.js' };
 
 function decode(record) {
     assert.match(record, /^wba1\.[A-Za-z0-9_-]+$/);
@@ -51,8 +60,11 @@ test('captures an exact record while preserving routing on each branch', () => {
     ]) {
         const before = run(routingOnly, headers, { uri });
         const after = run(combined, headers, { uri });
+        assert.deepEqual(before.records, []);
         assert.deepEqual(after.request, before.request);
         assert.deepEqual(after.groups, before.groups);
+        assert.equal(before.groups.length, uri === '/' && headers['user-agent'].value === 'GPTBot'
+            && !headers['x-edgeoptimize-request'] ? 1 : 0);
         assert.equal(after.records.length, 1);
         assert.deepEqual(decode(after.records[0]), {
             a: signed['signature-agent'].value,
@@ -62,10 +74,19 @@ test('captures an exact record while preserving routing on each branch', () => {
     }
 });
 
-test('combines dictionary header lines and rejects a repeated Signature-Agent', () => {
+test('keeps logging helpers in sync across the two deployable samples', () => {
+    const helperBlock = (sample) => {
+        const block = sourceOf(sample).match(/^var MAX_CUSTOM_LOG_BYTES = .*;\n[\s\S]*?^function logWebBotAuth\(headers\) \{[\s\S]*?^\}/m);
+        assert.ok(block, `missing logging helpers in ${sample.file}`);
+        return block[0];
+    };
+    assert.equal(helperBlock(routingOnly), helperBlock(loggingOnly));
+});
+
+test('combines all three dictionary headers in field-line order', () => {
     const multiple = (first, second) => ({ value: first, multiValue: [{ value: first }, { value: second }] });
     const headers = {
-        ...signed,
+        'signature-agent': multiple('sig1="https://agent.example"', 'sig2="https://other.example"'),
         'signature-input': multiple(signed['signature-input'].value, 'sig2=("@authority")'),
         signature: multiple(signed.signature.value, 'sig2=:YWJjZA==:'),
     };
@@ -73,14 +94,10 @@ test('combines dictionary header lines and rejects a repeated Signature-Agent', 
         const { records } = run(sample, headers);
         assert.equal(records.length, 1);
         assert.deepEqual(decode(records[0]), {
-            a: signed['signature-agent'].value,
+            a: 'sig1="https://agent.example", sig2="https://other.example"',
             i: `${signed['signature-input'].value}, sig2=("@authority")`,
             s: `${signed.signature.value}, sig2=:YWJjZA==:`,
         });
-        assert.deepEqual(run(sample, {
-            ...headers,
-            'signature-agent': multiple('"https://agent.example"', '"https://other.example"'),
-        }).records, []);
     }
 });
 

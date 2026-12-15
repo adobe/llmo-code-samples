@@ -13,16 +13,14 @@ import cf from 'cloudfront';
 
 var MAX_CUSTOM_LOG_BYTES = 800;
 
-function readSignatureHeader(header, allowMultiple) {
+function readSignatureHeader(header) {
     if (!header) {
         return null;
     }
 
     // CloudFront repeats the first value in .value when .multiValue is present.
+    // Combine Structured Field Dictionary lines in order without parsing them.
     var values = header.multiValue || [header];
-    if (!allowMultiple && values.length !== 1) {
-        return null;
-    }
 
     var combined = '';
     for (var index = 0; index < values.length; index += 1) {
@@ -39,9 +37,9 @@ function readSignatureHeader(header, allowMultiple) {
 }
 
 function logWebBotAuth(headers) {
-    var agent = readSignatureHeader(headers['signature-agent'], false);
-    var input = readSignatureHeader(headers['signature-input'], true);
-    var signature = readSignatureHeader(headers.signature, true);
+    var agent = readSignatureHeader(headers['signature-agent']);
+    var input = readSignatureHeader(headers['signature-input']);
+    var signature = readSignatureHeader(headers.signature);
     if (!agent || !input || !signature) {
         return;
     }
@@ -56,6 +54,7 @@ function logWebBotAuth(headers) {
     try {
         cf.logCustomData(payload);
     } catch (error) {
+        // A telemetry failure must not change routing or expose the header values.
         console.log('Unable to write Web Bot Auth custom access-log data');
     }
 }

@@ -51,6 +51,10 @@ Contributions are welcome! Please read the [Contributing Guidelines](./.github/C
 
 This project follows the [Adobe Code of Conduct](./CODE_OF_CONDUCT.md). By participating, you are expected to uphold this code.
 
+## CloudFront sample tests
+
+From the repository root, run `node --test test/cloudfront-web-bot-auth.test.mjs` with Node.js 24. The suite stubs the CloudFront API, so no AWS account is needed.
+
 ## License
 
 This project is licensed under the [Apache License 2.0](./LICENSE).

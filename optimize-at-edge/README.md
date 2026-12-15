@@ -111,8 +111,7 @@ Origin Response (Lambda@Edge)
 
 | File | Purpose |
 |------|---------|
-| [`cloudfront/cloudfront-function/viewer-request.js`](cloudfront/cloudfront-function/viewer-request.js) | CloudFront Function — viewer request handler that detects bots and sets up origin group routing with failover |
-| [`cloudfront/cloudfront-function/viewer-request-with-wba-logging.js`](cloudfront/cloudfront-function/viewer-request-with-wba-logging.js) | Opt-in alternative that keeps the same routing and captures Web Bot Auth headers in access logs |
+| [`cloudfront/cloudfront-function/viewer-request.js`](cloudfront/cloudfront-function/viewer-request.js) | CloudFront Function — detects bots, sets up origin group routing with failover, and optionally captures Web Bot Auth headers |
 | [`cloudfront/lambda/origin-request-response.js`](cloudfront/lambda/origin-request-response.js) | Lambda@Edge — handles both origin-request and origin-response events |
 | [`cloudfront/lambda/trust-policy.json`](cloudfront/lambda/trust-policy.json) | IAM trust policy for the Lambda execution role |
 | [`cloudfront/lambda/cloudwatch-policy.json`](cloudfront/lambda/cloudwatch-policy.json) | IAM policy granting CloudWatch Logs permissions |
@@ -127,12 +126,12 @@ Origin Response (Lambda@Edge)
 
 #### Optional: Capture Web Bot Auth headers
 
-On a test distribution, use `viewer-request-with-wba-logging.js` **instead of** `viewer-request.js` in step 2. Configure the same origins and paths in the alternative function and use JavaScript runtime 2.0. Associate only one viewer-request function per cache behavior.
+On a test distribution, set `LOG_WEB_BOT_AUTH` to `true` in `viewer-request.js` in step 2. It defaults to `false` for routing only. Use JavaScript runtime 2.0 and associate only one viewer-request function per cache behavior.
 
 For Web Bot Auth logging without Optimize at Edge, use the [standalone CloudFront sample](../cdn-log-forwarding/cloudfront/web-bot-auth/) instead.
 
 - Add `viewer-request-log-data` to the [standard logging (v2) delivery](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/standard-logging.html). If you need to recreate a delivery to change the field list, preserve all existing fields and settings, including the S3 destination, prefix, and output format. Verify that new log records reach the same location and contain the new field.
-- When `Signature-Agent`, `Signature-Input`, and `Signature` are all present, the sample writes a `wba1.` record containing base64url-encoded UTF-8 JSON with keys `a`, `i`, and `s`. Incomplete or ambiguous input and payloads over the [800-byte URL-encoded limit](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/general-helper-methods.html#log-custom-data-method) are omitted, not truncated.
+- When `Signature-Agent`, `Signature-Input`, and `Signature` are all present, the sample writes a `wba1.` record. See [the standalone sample's payload reference](../cdn-log-forwarding/cloudfront/web-bot-auth/#payload-format) for the format, size limit, and decoding example.
 - Verify that signed requests produce a complete, decodable record and that unsigned or oversized requests still route normally. This sample captures headers; it does not verify signatures or use them for routing. Treat the captured values as untrusted and restrict access to the logs and their retention.
 
 #### Configuration
