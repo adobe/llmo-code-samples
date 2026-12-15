@@ -129,6 +129,8 @@ Origin Response (Lambda@Edge)
 
 On a test distribution, use `viewer-request-with-wba-logging.js` **instead of** `viewer-request.js` in step 2. Configure the same origins and paths in the alternative function and use JavaScript runtime 2.0. Associate only one viewer-request function per cache behavior.
 
+For Web Bot Auth logging without Optimize at Edge, use the [standalone CloudFront sample](../cdn-log-forwarding/cloudfront/web-bot-auth/) instead.
+
 - Add `viewer-request-log-data` to the [standard logging (v2) delivery](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/standard-logging.html). If you need to recreate a delivery to change the field list, preserve all existing fields and settings, including the S3 destination, prefix, and output format. Verify that new log records reach the same location and contain the new field.
 - When `Signature-Agent`, `Signature-Input`, and `Signature` are all present, the sample writes a `wba1.` record containing base64url-encoded UTF-8 JSON with keys `a`, `i`, and `s`. Incomplete or ambiguous input and payloads over the [800-byte URL-encoded limit](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/general-helper-methods.html#log-custom-data-method) are omitted, not truncated.
 - Verify that signed requests produce a complete, decodable record and that unsigned or oversized requests still route normally. This sample captures headers; it does not verify signatures or use them for routing. Treat the captured values as untrusted and restrict access to the logs and their retention.
