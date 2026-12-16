@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 import cf from 'cloudfront';
 
-var LOG_WEB_BOT_AUTH = false;
+var LOG_WEB_BOT_AUTH = true;
 var MAX_CUSTOM_LOG_BYTES = 800;
 
 function readSignatureHeader(header) {
@@ -38,21 +38,21 @@ function readSignatureHeader(header) {
 }
 
 function logWebBotAuth(headers) {
-    var agent = readSignatureHeader(headers['signature-agent']);
-    var input = readSignatureHeader(headers['signature-input']);
-    var signature = readSignatureHeader(headers.signature);
-    if (!agent || !input || !signature) {
-        return;
-    }
-
-    var json = JSON.stringify({ a: agent, i: input, s: signature });
-    var payload = 'wba1.' + Buffer.from(json, 'utf8').toString('base64url');
-    // The prefix and unpadded base64url alphabet are URL-unreserved ASCII.
-    if (payload.length > MAX_CUSTOM_LOG_BYTES) {
-        return;
-    }
-
     try {
+        var agent = readSignatureHeader(headers['signature-agent']);
+        var input = readSignatureHeader(headers['signature-input']);
+        var signature = readSignatureHeader(headers.signature);
+        if (!agent || !input || !signature) {
+            return;
+        }
+
+        var json = JSON.stringify({ a: agent, i: input, s: signature });
+        var payload = 'wba1.' + Buffer.from(json, 'utf8').toString('base64url');
+        // The prefix and unpadded base64url alphabet are URL-unreserved ASCII.
+        if (payload.length > MAX_CUSTOM_LOG_BYTES) {
+            return;
+        }
+
         cf.logCustomData(payload);
     } catch (error) {
         // A telemetry failure must not change routing or expose the header values.

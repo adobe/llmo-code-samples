@@ -13,20 +13,18 @@ function sourceOf({ file }) {
     return readFileSync(new URL(file, import.meta.url), 'utf8');
 }
 
-function run(sample, headers, { uri = '/', logFailure = false } = {}) {
+function run(sample, headers, { uri = '/', logFailure = false, encoder = Buffer } = {}) {
     const records = [];
     const groups = [];
     const messages = [];
     const request = { uri, headers: structuredClone(headers) };
     let source = sourceOf(sample);
-    if (sample.enableLogging) {
-        const flag = 'var LOG_WEB_BOT_AUTH = false;';
-        assert.ok(source.includes(flag), 'expected the shipped default-off flag');
-        source = source.replace(flag, 'var LOG_WEB_BOT_AUTH = true;');
+    if (sample.disableLogging) {
+        source = source.replace(/var LOG_WEB_BOT_AUTH = (?:true|false);/, 'var LOG_WEB_BOT_AUTH = false;');
     }
     // Load only the checked-in sample, replacing the CloudFront-only import with a stub.
     const handler = runInNewContext(source.replace("import cf from 'cloudfront';", '') + '\nhandler;', {
-        Buffer,
+        Buffer: encoder,
         console: { log: (message) => messages.push(message) },
         cf: {
             logCustomData(payload) {
@@ -42,8 +40,8 @@ function run(sample, headers, { uri = '/', logFailure = false } = {}) {
     return { records, request: structuredClone(request), groups, messages };
 }
 
-const routingOnly = { file: '../optimize-at-edge/cloudfront/cloudfront-function/viewer-request.js' };
-const combined = { ...routingOnly, enableLogging: true };
+const combined = { file: '../optimize-at-edge/cloudfront/cloudfront-function/viewer-request.js' };
+const routingOnly = { ...combined, disableLogging: true };
 const loggingOnly = { file: '../cdn-log-forwarding/cloudfront/web-bot-auth/viewer-request.js' };
 
 function decode(record) {
@@ -162,4 +160,17 @@ test('surfaces a log failure without exposing headers or changing routing', () =
     assert.deepEqual(after.groups, before.groups);
     assert.deepEqual(after.records, []);
     assert.deepEqual(after.messages, ['Unable to write Web Bot Auth custom access-log data', ...before.messages]);
+});
+
+test('skips logging when encoding fails without changing request handling in either sample', () => {
+    const headers = { ...signed, 'user-agent': { value: 'GPTBot' } };
+    const encoder = { from() { throw new Error('test encoding failure'); } };
+    for (const [sample, baseline] of [[loggingOnly, loggingOnly], [combined, routingOnly]]) {
+        const before = run(baseline, headers);
+        const after = run(sample, headers, { encoder });
+        assert.deepEqual(after.request, before.request);
+        assert.deepEqual(after.groups, before.groups);
+        assert.deepEqual(after.records, []);
+        assert.deepEqual(after.messages, ['Unable to write Web Bot Auth custom access-log data', ...before.messages]);
+    }
 });

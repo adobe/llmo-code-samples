@@ -124,9 +124,9 @@ Origin Response (Lambda@Edge)
 4. **Attach the IAM policies** (`trust-policy.json` and `cloudwatch-policy.json`) to the Lambda execution role. Replace `ACCOUNT_ID` and `FUNCTION_NAME` with your values.
 5. **Associate the Lambda@Edge function** with both the **Origin Request** and **Origin Response** events on your distribution.
 
-#### Optional: Capture Web Bot Auth headers
+#### Capture Web Bot Auth headers
 
-On a test distribution, set `LOG_WEB_BOT_AUTH` to `true` in `viewer-request.js` in step 2. It defaults to `false` for routing only. Use JavaScript runtime 2.0 and associate only one viewer-request function per cache behavior.
+Web Bot Auth capture is on by default (`LOG_WEB_BOT_AUTH = true` in `viewer-request.js`). CloudFront only delivers the captured data when `viewer-request-log-data` is included in the delivery fields. Use JavaScript runtime 2.0 and associate only one viewer-request function per cache behavior.
 
 For Web Bot Auth logging without Optimize at Edge, use the [standalone CloudFront sample](../cdn-log-forwarding/cloudfront/web-bot-auth/) instead.
 
