@@ -18,10 +18,7 @@ function run(sample, headers, { uri = '/', logFailure = false, encoder = Buffer 
     const groups = [];
     const messages = [];
     const request = { uri, headers: structuredClone(headers) };
-    let source = sourceOf(sample);
-    if (sample.disableLogging) {
-        source = source.replace(/var LOG_WEB_BOT_AUTH = (?:true|false);/, 'var LOG_WEB_BOT_AUTH = false;');
-    }
+    const source = sourceOf(sample);
     // Load only the checked-in sample, replacing the CloudFront-only import with a stub.
     const handler = runInNewContext(source.replace("import cf from 'cloudfront';", '') + '\nhandler;', {
         Buffer: encoder,
@@ -29,7 +26,7 @@ function run(sample, headers, { uri = '/', logFailure = false, encoder = Buffer 
         cf: {
             logCustomData(payload) {
                 if (logFailure) throw new Error('test logging failure');
-                records.push(payload);
+                if (!sample.disableLogging) records.push(payload);
             },
             createRequestOriginGroup(group) {
                 groups.push(structuredClone(group));

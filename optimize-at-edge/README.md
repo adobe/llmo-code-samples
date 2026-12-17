@@ -126,12 +126,13 @@ Origin Response (Lambda@Edge)
 
 #### Capture Web Bot Auth headers
 
-Web Bot Auth capture is on by default (`LOG_WEB_BOT_AUTH = true` in `viewer-request.js`). CloudFront only delivers the captured data when `viewer-request-log-data` is included in the delivery fields. Use JavaScript runtime 2.0 and associate only one viewer-request function per cache behavior.
+Web Bot Auth capture is always on in `viewer-request.js`. CloudFront only delivers the captured data when `viewer-request-log-data` is included in the delivery fields. Use JavaScript runtime 2.0 and associate only one viewer-request function per cache behavior.
 
 For Web Bot Auth logging without Optimize at Edge, use the [standalone CloudFront sample](../cdn-log-forwarding/cloudfront/web-bot-auth/) instead.
 
 - Add `viewer-request-log-data` to the [standard logging (v2) delivery](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/standard-logging.html). If you need to recreate a delivery to change the field list, preserve all existing fields and settings, including the S3 destination, prefix, and output format. Verify that new log records reach the same location and contain the new field.
 - When `Signature-Agent`, `Signature-Input`, and `Signature` are all present, the sample writes a `wba1.` record. See [the standalone sample's payload reference](../cdn-log-forwarding/cloudfront/web-bot-auth/#payload-format) for the format, size limit, and decoding example.
+- CloudFront keeps one custom log value per request. If your existing viewer-request function already calls `cf.logCustomData()`, a second call can overwrite it (or be overwritten, depending on which runs last). Combine both values into a single payload, keep it within the 800-byte limit after URL encoding, and confirm your log parser can read it.
 - Verify that signed requests produce a complete, decodable record and that unsigned or oversized requests still route normally. This sample captures headers; it does not verify signatures or use them for routing. Treat the captured values as untrusted and restrict access to the logs and their retention.
 
 #### Configuration

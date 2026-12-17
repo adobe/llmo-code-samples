@@ -11,7 +11,6 @@ governing permissions and limitations under the License.
 */
 import cf from 'cloudfront';
 
-var LOG_WEB_BOT_AUTH = true;
 var MAX_CUSTOM_LOG_BYTES = 800;
 
 function readSignatureHeader(header) {
@@ -53,6 +52,8 @@ function logWebBotAuth(headers) {
             return;
         }
 
+        // CloudFront keeps one custom log value per request. If your function already
+        // calls cf.logCustomData(), combine both values into one payload instead.
         cf.logCustomData(payload);
     } catch (error) {
         // A telemetry failure must not change routing or expose the header values.
@@ -74,9 +75,7 @@ function handler(event) {
     var request = event.request;
     var headers = request.headers;
 
-    if (LOG_WEB_BOT_AUTH) {
-        logWebBotAuth(headers);
-    }
+    logWebBotAuth(headers);
 
     // ---------------------------------------------------------------
     // Security: Strip any Edge Optimize headers that may have been

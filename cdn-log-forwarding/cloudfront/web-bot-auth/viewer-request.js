@@ -52,6 +52,8 @@ function logWebBotAuth(headers) {
             return;
         }
 
+        // CloudFront keeps one custom log value per request. If your function already
+        // calls cf.logCustomData(), combine both values into one payload instead.
         cf.logCustomData(payload);
     } catch (error) {
         // A telemetry failure must not change routing or expose the header values.
