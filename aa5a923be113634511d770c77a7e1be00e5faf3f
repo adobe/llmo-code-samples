@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "mode": "full",
+  "commit_sha": "aa5a923be113634511d770c77a7e1be00e5faf3f",
+  "author": "ripensis@gmail.com",
+  "timestamp": "2026-12-17T10:21:20+02:00",
+  "detection": {
+    "ai_assisted": true,
+    "method": "heuristic",
+    "tool": "copilot",
+    "model": "",
+    "confidence": 0.9
+  },
+  "stats": {
+    "total_additions": 11,
+    "total_deletions": 10,
+    "ai_additions": 11,
+    "ai_deletions": 10,
+    "human_additions": 0,
+    "human_deletions": 0
+  },
+  "files": {
+    "cdn-log-forwarding/cloudfront/web-bot-auth/README.md": {
+      "ai_additions": 2,
+      "human_additions": 0,
+      "ai_deletions": 0,
+      "human_deletions": 0
+    },
+    "cdn-log-forwarding/cloudfront/web-bot-auth/viewer-request.js": {
+      "ai_additions": 2,
+      "human_additions": 0,
+      "ai_deletions": 0,
+      "human_deletions": 0
+    },
+    "optimize-at-edge/README.md": {
+      "ai_additions": 2,
+      "human_additions": 0,
+      "ai_deletions": 1,
+      "human_deletions": 0
+    },
+    "optimize-at-edge/cloudfront/cloudfront-function/viewer-request.js": {
+      "ai_additions": 3,
+      "human_additions": 0,
+      "ai_deletions": 4,
+      "human_deletions": 0
+    },
+    "test/cloudfront-web-bot-auth.test.mjs": {
+      "ai_additions": 2,
+      "human_additions": 0,
+      "ai_deletions": 5,
+      "human_deletions": 0
+    }
+  }
+}
